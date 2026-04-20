@@ -9,58 +9,56 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // ── Prodigy Brandbook palette ─────────────────────────────────
-        primary:    "#8F08FA",
-        "primary-hover": "#7000CC",
-        "primary-container": "#EDD5FF",
-        "on-primary": "#FFFFFF",
-        surface:    "#FFFFFF",
-        "surface-2": "#F4F4F5",
-        "surface-dark": "#0D0D0D",
-        "on-surface": "#1A1A1A",
-        "on-surface-2": "#55595D",
-        outline:    "#949597",
-        "outline-variant": "#D5D6D7",
-        black:      "#000000",
-        "cool-gray": "#55595D",
-        "ultimate-gray": "#949597",
-        // Semantic
-        success:    "#1CA97A",
-        warning:    "#F0A500",
-        danger:     "#D93025",
-        info:       "#1A73E8",
+        // ── Prodigy Brandbook ──────────────────────────────────────────
+        accent:          "#8F08FA",
+        "accent-hover":  "#7A00E0",
+        "accent-dim":    "rgba(143,8,250,0.10)",
+        "accent-border": "rgba(143,8,250,0.25)",
+
+        // ── Surface scale (Stripe-dark) ────────────────────────────────
+        app:      "#09090B",   // base background
+        surface:  "#111113",   // sidebar, cards
+        elevated: "#18181B",   // modals, dropdowns
+        overlay:  "#1F1F23",   // hover states
+
+        // ── Border scale ───────────────────────────────────────────────
+        line:     "#27272A",   // default borders
+        "line-subtle": "#1F1F23",
+
+        // ── Text scale ─────────────────────────────────────────────────
+        hi:       "#F4F4F5",   // headings, numbers
+        mid:      "#A1A1AA",   // body text
+        lo:       "#52525B",   // labels, placeholders
+
+        // ── Semantic ───────────────────────────────────────────────────
+        success:  "#22C55E",
+        warning:  "#F59E0B",
+        danger:   "#EF4444",
+        info:     "#3B82F6",
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "Fira Code", "monospace"],
       },
       borderRadius: {
-        sm:   "4px",
-        md:   "8px",
-        lg:   "12px",
-        xl:   "16px",
-        "2xl":"24px",
-        "3xl":"32px",
+        sm: "4px",
+        md: "6px",
+        lg: "8px",
+        xl: "12px",
+        "2xl": "16px",
       },
       boxShadow: {
-        card:  "0 2px 8px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04)",
-        hover: "0 12px 40px rgba(0,0,0,.1), 0 4px 12px rgba(143,8,250,.1)",
-        glow:  "0 0 32px rgba(143,8,250,.35)",
-        modal: "0 24px 80px rgba(0,0,0,.25)",
-      },
-      backgroundImage: {
-        "gradient-primary": "linear-gradient(135deg, #8F08FA 0%, #5800A8 100%)",
-        "gradient-dark":    "linear-gradient(135deg, #000000 0%, #1A1A1A 100%)",
-        "gradient-surface": "linear-gradient(135deg, #FFFFFF 0%, #F4F4F5 100%)",
+        card:  "0 0 0 1px rgba(255,255,255,0.06), 0 2px 8px rgba(0,0,0,0.3)",
+        modal: "0 0 0 1px rgba(255,255,255,0.06), 0 24px 80px rgba(0,0,0,0.5)",
+        glow:  "0 0 24px rgba(143,8,250,0.3)",
       },
       animation: {
-        "fade-in":   "fadeIn .25s ease",
-        "slide-up":  "slideUp .3s ease",
-        "pulse-glow":"pulseGlow 2s infinite",
+        "fade-in": "fadeIn .2s ease",
+        "in-up":   "inUp .25s ease",
       },
       keyframes: {
-        fadeIn:    { from: { opacity: "0" }, to: { opacity: "1" } },
-        slideUp:   { from: { transform: "translateY(12px)", opacity: "0" }, to: { transform: "translateY(0)", opacity: "1" } },
-        pulseGlow: { "0%,100%": { boxShadow: "0 0 8px rgba(143,8,250,.4)" }, "50%": { boxShadow: "0 0 24px rgba(143,8,250,.8)" } },
+        fadeIn: { from: { opacity: "0" },                          to: { opacity: "1" } },
+        inUp:   { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "translateY(0)" } },
       },
     },
   },

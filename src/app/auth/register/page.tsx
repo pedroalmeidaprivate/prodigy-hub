@@ -5,16 +5,17 @@ import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import type { UserRole } from '@/types'
 
-const ROLES: { value: UserRole; label: string; icon: string; desc: string }[] = [
-  { value: 'founder',   icon: '🚀', label: 'Founder Parceiro',    desc: 'Startup ativa no portfólio' },
-  { value: 'creator',   icon: '💡', label: 'Criador Aspirante',   desc: 'Ideia ou pré-MVP' },
-  { value: 'community', icon: '🌐', label: 'Comunidade',           desc: 'Mentor, parceiro ou fã' },
-  { value: 'investor',  icon: '💼', label: 'Investidor Qualificado', desc: 'Requer KYC/CVM' },
+type RoleDef = { value: UserRole; label: string; desc: string; note?: string }
+
+const ROLES: RoleDef[] = [
+  { value: 'founder',   label: 'Founder Parceiro',      desc: 'Startup ativa no portfólio Prodigy. Acesso a Kanban, KPIs e AI Scanner.' },
+  { value: 'creator',   label: 'Creator',                desc: 'Ideia ou pré-MVP. Acesso ao Pitch Builder, busca de co-founders e submissão.' },
+  { value: 'community', label: 'Comunidade',             desc: 'Mentor, parceiro, entusiasta. Feed, eventos e ranking da comunidade.' },
+  { value: 'investor',  label: 'Investidor Qualificado', desc: 'Deal flow e portfólio. Requer verificação KYC conforme regulação CVM.', note: 'KYC obrigatório' },
 ]
 
 export default function RegisterPage() {
   const router = useRouter()
-  const [step, setStep]         = useState<1|2>(1)
   const [role, setRole]         = useState<UserRole | ''>('')
   const [fullName, setFullName] = useState('')
   const [email, setEmail]       = useState('')
@@ -24,130 +25,119 @@ export default function RegisterPage() {
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
-    if (!role) { setError('Selecione um perfil'); return }
-    setLoading(true)
-    setError('')
-
+    if (!role) { setError('Selecione um perfil para continuar.'); return }
+    setLoading(true); setError('')
     try {
       const { data, error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
+        email, password,
         options: { data: { full_name: fullName, role } },
       })
       if (signUpError) throw signUpError
-
-      // Insert profile row
       if (data.user) {
-        await supabase.from('profiles').insert({
-          id: data.user.id,
-          email,
-          full_name: fullName,
-          role,
-        })
-
-        // Create investor_profile row if investor
-        if (role === 'investor') {
-          await supabase.from('investor_profiles').insert({ profile_id: data.user.id })
-        }
+        await supabase.from('profiles').insert({ id: data.user.id, email, full_name: fullName, role })
+        if (role === 'investor') await supabase.from('investor_profiles').insert({ profile_id: data.user.id })
       }
-
       router.push('/auth/onboarding')
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Erro ao criar conta'
       setError(msg.includes('already registered') ? 'E-mail já cadastrado.' : msg)
-    } finally {
-      setLoading(false)
-    }
+    } finally { setLoading(false) }
   }
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-6">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_40%_40%,rgba(143,8,250,.18)_0%,transparent_65%)] pointer-events-none" />
+    <div className="min-h-screen bg-app flex items-start justify-center py-12 px-4">
+      <div className="w-full max-w-[480px]">
 
-      <div className="relative w-full max-w-lg">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white font-black text-sm">PC</div>
-            <div className="text-left">
-              <div className="text-white font-bold text-sm">Prodigy Hub</div>
-              <div className="text-white/40 text-xs">Criar conta</div>
-            </div>
+        {/* Header */}
+        <div className="flex items-center gap-2 mb-10">
+          <div className="w-7 h-7 rounded bg-accent flex items-center justify-center flex-shrink-0">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2.5 12V5.5L7 2.5L11.5 5.5V12H8.5V8H5.5V12H2.5Z" fill="white"/>
+            </svg>
           </div>
-          <h1 className="text-white text-2xl font-extrabold">Escolha seu perfil</h1>
-          <p className="text-white/50 text-sm mt-2">Seu acesso é personalizado pelo perfil selecionado</p>
+          <span className="text-hi font-semibold">Prodigy Hub</span>
         </div>
 
-        {/* Step 1: Role selection */}
-        {step === 1 && (
-          <div className="grid grid-cols-2 gap-3 mb-6">
+        <h1 className="text-hi text-[22px] font-semibold mb-1">Criar conta</h1>
+        <p className="text-mid text-[14px] mb-8">
+          Já tem conta?{' '}
+          <Link href="/auth/login" className="text-accent hover:underline font-medium">Entrar</Link>
+        </p>
+
+        {/* Role selection */}
+        <div className="mb-6">
+          <p className="label mb-3">Selecione seu perfil</p>
+          <div className="space-y-2">
             {ROLES.map(r => (
-              <button key={r.value} type="button"
+              <button
+                key={r.value}
+                type="button"
                 onClick={() => setRole(r.value)}
-                className={`p-5 rounded-2xl border text-left transition-all ${
+                className={`w-full flex items-start gap-3 p-4 rounded-lg border text-left transition-colors ${
                   role === r.value
-                    ? 'border-primary bg-primary/15 shadow-[0_0_20px_rgba(143,8,250,.3)]'
-                    : 'border-white/10 bg-white/4 hover:border-white/25'
+                    ? 'border-accent bg-accent-dim'
+                    : 'border-line bg-surface hover:border-lo'
                 }`}
               >
-                <div className="text-2xl mb-2">{r.icon}</div>
-                <div className="text-white font-bold text-sm leading-tight">{r.label}</div>
-                <div className="text-white/40 text-xs mt-1">{r.desc}</div>
+                {/* Radio indicator */}
+                <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 flex items-center justify-center ${
+                  role === r.value ? 'border-accent' : 'border-lo'
+                }`}>
+                  {role === r.value && <div className="w-1.5 h-1.5 rounded-full bg-accent"/>}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-hi text-[13px] font-medium">{r.label}</span>
+                    {r.note && (
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-warning/40 text-warning bg-warning/10">
+                        {r.note}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-lo text-[12px] mt-0.5 leading-relaxed">{r.desc}</p>
+                </div>
               </button>
             ))}
           </div>
-        )}
-
-        {/* Step 2: Fill in details */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
-          <form onSubmit={handleRegister} className="flex flex-col gap-4">
-            {error && (
-              <div className="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-red-400 text-sm">{error}</div>
-            )}
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-white/70 text-sm font-medium">Nome completo</label>
-              <input type="text" required value={fullName} onChange={e => setFullName(e.target.value)}
-                className="bg-white/8 border border-white/15 rounded-xl px-4 py-3 text-white placeholder-white/30 outline-none focus:border-primary transition-colors text-sm"
-                placeholder="Seu nome completo" />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-white/70 text-sm font-medium">E-mail</label>
-              <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
-                className="bg-white/8 border border-white/15 rounded-xl px-4 py-3 text-white placeholder-white/30 outline-none focus:border-primary transition-colors text-sm"
-                placeholder="seu@email.com" />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-white/70 text-sm font-medium">Senha</label>
-              <input type="password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)}
-                className="bg-white/8 border border-white/15 rounded-xl px-4 py-3 text-white placeholder-white/30 outline-none focus:border-primary transition-colors text-sm"
-                placeholder="Mínimo 8 caracteres" />
-            </div>
-
-            {role && (
-              <div className="flex items-center gap-3 bg-primary/10 border border-primary/20 rounded-xl px-4 py-3">
-                <span className="text-xl">{ROLES.find(r => r.value === role)?.icon}</span>
-                <div>
-                  <div className="text-white text-sm font-semibold">{ROLES.find(r => r.value === role)?.label}</div>
-                  <button type="button" onClick={() => setRole('')} className="text-primary text-xs underline">Trocar perfil</button>
-                </div>
-              </div>
-            )}
-
-            <button type="submit" disabled={loading || !role}
-              className="mt-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-bold rounded-xl py-3.5 transition-colors">
-              {loading ? 'Criando conta…' : 'Criar minha conta →'}
-            </button>
-          </form>
-
-          <div className="mt-6 pt-6 border-t border-white/10 text-center">
-            <p className="text-white/40 text-sm">
-              Já tem conta?{' '}
-              <Link href="/auth/login" className="text-primary hover:text-primary-hover font-semibold">Entrar</Link>
-            </p>
-          </div>
         </div>
+
+        {/* Form */}
+        <form onSubmit={handleRegister} className="space-y-4">
+          {error && (
+            <div className="flex items-center gap-2 bg-danger/10 border border-danger/25 rounded-md px-3 py-2.5 text-danger text-[13px]">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0">
+                <path d="M7 1.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM7 4.5v3M7 9.5v.01" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+              </svg>
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-[12px] font-medium text-mid mb-1.5">Nome completo</label>
+            <input type="text" required value={fullName} onChange={e => setFullName(e.target.value)}
+              className="input" placeholder="Seu nome completo" />
+          </div>
+          <div>
+            <label className="block text-[12px] font-medium text-mid mb-1.5">E-mail</label>
+            <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
+              className="input" placeholder="seu@email.com" />
+          </div>
+          <div>
+            <label className="block text-[12px] font-medium text-mid mb-1.5">Senha</label>
+            <input type="password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)}
+              className="input" placeholder="Mínimo 8 caracteres" />
+          </div>
+
+          <button type="submit" disabled={loading || !role} className="btn-primary w-full py-2.5 mt-2">
+            {loading
+              ? <><span className="w-3.5 h-3.5 border border-white/40 border-t-white rounded-full animate-spin"/>Criando conta…</>
+              : 'Criar conta'}
+          </button>
+        </form>
+
+        <p className="text-lo text-[12px] mt-6 text-center">
+          Ao criar sua conta você concorda com os Termos de Uso do Prodigy Hub.
+        </p>
       </div>
     </div>
   )
