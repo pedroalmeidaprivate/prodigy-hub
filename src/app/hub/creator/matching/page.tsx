@@ -16,28 +16,35 @@ function toggle(arr: string[], item: string): string[] {
 }
 
 function SkillPicker({
-  label, selected, onChange, accent = false,
-}: { label: string; selected: string[]; onChange: (s: string[]) => void; accent?: boolean }) {
+  label, selected, onChange, secondary = false,
+}: { label: string; selected: string[]; onChange: (s: string[]) => void; secondary?: boolean }) {
   return (
     <div>
-      <label className="block text-[12px] font-medium text-mid mb-2">{label}</label>
+      <label
+        className="block text-[13px] font-medium mb-2"
+        style={{ color: 'var(--on-surface-var)' }}
+      >
+        {label}
+      </label>
       <div className="flex flex-wrap gap-1.5">
-        {SKILL_OPTIONS.map(s => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => onChange(toggle(selected, s))}
-            className={`px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors ${
-              selected.includes(s)
-                ? accent
-                  ? 'border-info/40 bg-info/10 text-info'
-                  : 'border-accent-border bg-accent-dim text-accent'
-                : 'border-line bg-elevated text-lo hover:border-lo hover:text-mid'
-            }`}
-          >
-            {s}
-          </button>
-        ))}
+        {SKILL_OPTIONS.map(s => {
+          const active = selected.includes(s)
+          return (
+            <button
+              key={s}
+              type="button"
+              onClick={() => onChange(toggle(selected, s))}
+              className={active ? 'chip-selected' : 'chip'}
+              style={active && secondary ? {
+                background: 'color-mix(in srgb, var(--info) 15%, transparent)',
+                color: 'var(--info)',
+                border: '1px solid color-mix(in srgb, var(--info) 35%, transparent)',
+              } : undefined}
+            >
+              {s}
+            </button>
+          )
+        })}
       </div>
     </div>
   )
@@ -66,22 +73,40 @@ export default function CoFounderMatchingPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-6 animate-fade-in">
+    <div className="max-w-5xl mx-auto p-6 space-y-8 animate-fade-in">
 
       {/* Header */}
       <div>
-        <h1 className="text-hi text-xl font-semibold">Co-Founders</h1>
-        <p className="text-lo text-[13px] mt-1">Algoritmo semântico de compatibilidade — Brasília/DF e região</p>
+        <h1 className="text-[28px] font-semibold" style={{ color: 'var(--on-surface)' }}>
+          Co-Founders
+        </h1>
+        <p className="text-[15px] mt-1" style={{ color: 'var(--on-surface-var)' }}>
+          Algoritmo semântico de compatibilidade — Brasília/DF e região
+        </p>
       </div>
 
-      {/* Filter form */}
-      <form onSubmit={handleSearch} className="card p-5 space-y-5">
-        <SkillPicker label="Suas habilidades"                      selected={userSkills}    onChange={setUserSkills} />
-        <SkillPicker label="O que você busca em um co-founder"     selected={seekingSkills} onChange={setSeeking}    accent />
+      {/* Search form */}
+      <form onSubmit={handleSearch} className="card p-6 space-y-6">
+        <SkillPicker
+          label="Suas habilidades"
+          selected={userSkills}
+          onChange={setUserSkills}
+        />
+        <SkillPicker
+          label="O que você busca em um co-founder"
+          selected={seekingSkills}
+          onChange={setSeeking}
+          secondary
+        />
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-[12px] font-medium text-mid mb-1.5">Setor</label>
+            <label
+              className="block text-[13px] font-medium mb-2"
+              style={{ color: 'var(--on-surface-var)' }}
+            >
+              Setor
+            </label>
             <select
               value={sector}
               onChange={e => setSector(e.target.value)}
@@ -93,7 +118,12 @@ export default function CoFounderMatchingPage() {
             </select>
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-mid mb-1.5">Estágio do projeto</label>
+            <label
+              className="block text-[13px] font-medium mb-2"
+              style={{ color: 'var(--on-surface-var)' }}
+            >
+              Estágio do projeto
+            </label>
             <select
               value={stage}
               onChange={e => setStage(e.target.value)}
@@ -110,59 +140,90 @@ export default function CoFounderMatchingPage() {
         <button
           type="submit"
           disabled={loading || !sector}
-          className="btn-primary w-full py-2.5"
+          className="btn-filled w-full"
+          style={{ paddingTop: '12px', paddingBottom: '12px' }}
         >
-          {loading
-            ? <><span className="w-3.5 h-3.5 border border-white/40 border-t-white rounded-full animate-spin" />Buscando…</>
-            : 'Buscar Co-Founders'}
+          {loading ? (
+            <span className="flex items-center justify-center gap-2">
+              <span
+                className="w-4 h-4 rounded-full border-2 animate-spin"
+                style={{ borderColor: 'var(--on-primary)', borderTopColor: 'transparent' }}
+              />
+              Buscando…
+            </span>
+          ) : 'Buscar Co-Founders'}
         </button>
       </form>
 
       {/* Results */}
       {searched && (
         <div className="space-y-4 animate-in-up">
-          <h2 className="text-hi text-[14px] font-semibold">
+          <h2 className="text-[16px] font-semibold" style={{ color: 'var(--on-surface)' }}>
             {candidates.length > 0
               ? `${candidates.length} match${candidates.length > 1 ? 'es' : ''} encontrado${candidates.length > 1 ? 's' : ''}`
               : 'Nenhum match no momento'}
           </h2>
 
           {candidates.map(c => (
-            <div key={c.profile_id} className="card p-5 hover:border-lo transition-colors">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center text-[13px] font-bold text-accent flex-shrink-0">
+            <div
+              key={c.profile_id}
+              className="card p-6 transition-colors"
+              style={{
+                border: '1px solid var(--outline-var)',
+                background: 'var(--surface-cont)',
+              }}
+            >
+              <div className="flex items-start gap-5">
+                {/* Initials avatar */}
+                <div
+                  className="w-12 h-12 rounded-full flex items-center justify-center text-[15px] font-bold flex-shrink-0"
+                  style={{
+                    background: 'color-mix(in srgb, var(--primary) 15%, var(--surface))',
+                    border: '1px solid color-mix(in srgb, var(--primary) 25%, transparent)',
+                    color: 'var(--primary)',
+                  }}
+                >
                   {c.full_name[0]}
                 </div>
+
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-3 flex-wrap">
+                  <div className="flex items-start justify-between gap-4 flex-wrap">
                     <div>
-                      <p className="text-hi text-[13px] font-medium">{c.full_name}</p>
-                      <p className="text-lo text-[11px] mt-0.5">{c.location} · {c.experience_years} anos de experiência</p>
+                      <p className="text-[15px] font-medium" style={{ color: 'var(--on-surface)' }}>
+                        {c.full_name}
+                      </p>
+                      <p className="text-[13px] mt-0.5" style={{ color: 'var(--on-surface-var)' }}>
+                        {c.location} · {c.experience_years} anos de experiência
+                      </p>
                     </div>
+                    {/* Compatibility score */}
                     <div className="text-right flex-shrink-0">
-                      <div className="text-accent text-xl font-semibold">{c.compatibility_score}%</div>
-                      <div className="text-lo text-[10px]">compatível</div>
+                      <div className="text-[24px] font-semibold leading-none" style={{ color: 'var(--primary)' }}>
+                        {c.compatibility_score}%
+                      </div>
+                      <div className="text-[11px] mt-1" style={{ color: 'var(--on-surface-var)' }}>compatível</div>
                     </div>
                   </div>
 
                   {/* Skills */}
-                  <div className="flex flex-wrap gap-1 mt-3">
+                  <div className="flex flex-wrap gap-1.5 mt-4">
                     {c.skills.slice(0, 5).map(s => (
-                      <span key={s} className="px-2 py-0.5 rounded bg-overlay border border-line text-lo text-[10px]">{s}</span>
+                      <span key={s} className="chip">{s}</span>
                     ))}
                   </div>
 
                   {/* Match reasons */}
-                  <ul className="mt-3 space-y-1">
+                  <ul className="mt-4 space-y-1.5">
                     {c.match_reasons.map((r, i) => (
-                      <li key={i} className="flex gap-2 text-mid text-[12px]">
-                        <span className="text-success flex-shrink-0">·</span>{r}
+                      <li key={i} className="flex gap-2.5 text-[13px]" style={{ color: 'var(--on-surface-var)' }}>
+                        <span style={{ color: 'var(--success)' }} className="flex-shrink-0">·</span>
+                        {r}
                       </li>
                     ))}
                   </ul>
 
-                  <button className="mt-4 btn-ghost text-[12px] py-1.5 px-3">
-                    Enviar solicitação de conexão →
+                  <button className="btn-outlined mt-5 text-[13px]" style={{ paddingTop: '8px', paddingBottom: '8px', paddingLeft: '16px', paddingRight: '16px' }}>
+                    Enviar solicitação de conexão
                   </button>
                 </div>
               </div>

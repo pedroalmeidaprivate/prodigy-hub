@@ -36,19 +36,36 @@ const MOCK_PORTFOLIO: PortfolioCompany[] = [
   { id: 'p3', name: 'GreenRoute', sector: 'Cleantech',  invested: 30000,  current_value: 37500,  equity: 10.0, stage: 'MVP'     },
 ]
 
-const STATUS_META: Record<string, { label: string; color: string }> = {
-  em_analise: { label: 'Em análise', color: 'text-warning border-warning/30 bg-warning/8'  },
-  aprovado:   { label: 'Aprovado',   color: 'text-success border-success/30 bg-success/8'  },
-  recusado:   { label: 'Recusado',   color: 'text-danger  border-danger/30  bg-danger/8'   },
-  aguardando: { label: 'Aguardando', color: 'text-mid     border-line        bg-elevated'   },
+const STATUS_META: Record<string, { label: string; style: React.CSSProperties }> = {
+  em_analise: {
+    label: 'Em analise',
+    style: { color: 'var(--warning)', backgroundColor: 'color-mix(in srgb, var(--warning) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--warning) 30%, transparent)' },
+  },
+  aprovado: {
+    label: 'Aprovado',
+    style: { color: 'var(--success)', backgroundColor: 'color-mix(in srgb, var(--success) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--success) 30%, transparent)' },
+  },
+  recusado: {
+    label: 'Recusado',
+    style: { color: 'var(--error)', backgroundColor: 'color-mix(in srgb, var(--error) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--error) 30%, transparent)' },
+  },
+  aguardando: {
+    label: 'Aguardando',
+    style: { color: 'var(--on-surface-var)', backgroundColor: 'var(--surface-high)', border: '1px solid var(--outline-var)' },
+  },
 }
 
 function KPICard({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="card p-5">
-      <div className="label mb-3">{label}</div>
-      <div className="text-hi text-2xl font-semibold tracking-tight">{value}</div>
-      <div className="text-lo text-[12px] mt-2">{sub}</div>
+    <div className="card p-6">
+      <div className="label-sm mb-3" style={{ color: 'var(--on-surface-var)' }}>{label}</div>
+      <div
+        className="text-[32px] font-semibold tracking-tight leading-none"
+        style={{ color: 'var(--on-surface)' }}
+      >
+        {value}
+      </div>
+      <div className="text-[13px] mt-3" style={{ color: 'var(--on-surface-var)' }}>{sub}</div>
     </div>
   )
 }
@@ -70,27 +87,47 @@ export default function InvestorDashboard() {
 
   if (loading) return (
     <div className="flex items-center justify-center h-64">
-      <div className="w-5 h-5 border border-lo border-t-accent rounded-full animate-spin" />
+      <div
+        className="w-5 h-5 rounded-full animate-spin"
+        style={{ border: '2px solid var(--outline-var)', borderTopColor: 'var(--primary)' }}
+      />
     </div>
   )
 
-  /* ── KYC gate ── */
+  /* KYC gate */
   if (!kycApproved) return (
-    <div className="max-w-6xl mx-auto p-6 animate-fade-in">
-      <div className="card p-8 max-w-lg mx-auto mt-16 text-center">
-        <div className="w-10 h-10 rounded-full bg-warning/10 border border-warning/25 flex items-center justify-center mx-auto mb-5">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <path d="M9 1.5l7.5 13.5h-15L9 1.5z" stroke="#F59E0B" strokeWidth="1.4" strokeLinejoin="round"/>
-            <path d="M9 7v3.5M9 12.5v.01"         stroke="#F59E0B" strokeWidth="1.4" strokeLinecap="round"/>
+    <div
+      className="min-h-screen p-8 animate-fade-in"
+      style={{ backgroundColor: 'var(--surface-dim)' }}
+    >
+      <div className="card p-10 max-w-md mx-auto mt-20 text-center">
+        <div
+          className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-6"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--warning) 10%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--warning) 25%, transparent)',
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 2L18 17H2L10 2z" stroke="var(--warning)" strokeWidth="1.5" strokeLinejoin="round"/>
+            <path d="M10 8v4M10 14v.01" stroke="var(--warning)" strokeWidth="1.5" strokeLinecap="round"/>
           </svg>
         </div>
-        <h2 className="text-hi text-[17px] font-semibold mb-2">Verificação KYC necessária</h2>
-        <p className="text-mid text-[13px] leading-relaxed mb-6">
-          O acesso ao portfólio e deal flow exige verificação de identidade conforme a regulação CVM 88/2022.
+        <h2
+          className="text-[20px] font-semibold mb-3"
+          style={{ color: 'var(--on-surface)' }}
+        >
+          Verificacao KYC necessaria
+        </h2>
+        <p
+          className="text-[15px] leading-relaxed mb-8"
+          style={{ color: 'var(--on-surface-var)' }}
+        >
+          O acesso ao portfolio e deal flow exige verificacao de identidade conforme a regulacao CVM 88/2022.
           Complete seu KYC para desbloquear todas as funcionalidades.
         </p>
-        <Link href="/hub/investor/kyc" className="btn-primary px-6 py-2.5 text-[13px]">
-          Iniciar verificação KYC
+        <Link href="/hub/investor/kyc" className="btn-filled px-8 py-3 text-[14px]">
+          Iniciar verificacao KYC
         </Link>
       </div>
     </div>
@@ -101,108 +138,154 @@ export default function InvestorDashboard() {
   const totalROI      = Math.round(((totalValue - totalInvested) / totalInvested) * 100)
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-6 animate-fade-in">
+    <div
+      className="min-h-screen p-8 animate-fade-in"
+      style={{ backgroundColor: 'var(--surface-dim)' }}
+    >
+      <div className="max-w-6xl mx-auto space-y-6">
 
-      {/* Header */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-hi text-xl font-semibold">Portfólio</h1>
-          <p className="text-lo text-[13px] mt-1">Visão consolidada das suas participações e deal flow ativo</p>
-        </div>
-        <Link href="/hub/investor/deals" className="btn-ghost text-[13px] py-1.5 px-3">
-          Ver deal flow completo →
-        </Link>
-      </div>
-
-      {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KPICard label="Total investido"   value={`R$${totalInvested.toLocaleString('pt-BR')}`}  sub="Capital alocado"           />
-        <KPICard label="Valor atual"        value={`R$${totalValue.toLocaleString('pt-BR')}`}     sub="Mark-to-market estimado"   />
-        <KPICard label="ROI consolidado"   value={`+${totalROI}%`}                               sub="Retorno sobre capital"     />
-        <KPICard label="Empresas"          value={`${MOCK_PORTFOLIO.length}`}                    sub="No portfólio ativo"        />
-      </div>
-
-      {/* Portfolio table */}
-      <div className="card">
-        <div className="px-5 py-4 border-b border-line">
-          <h2 className="text-hi text-[14px] font-semibold">Cap table</h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Empresa</th>
-                <th>Setor</th>
-                <th>Stage</th>
-                <th>Equity</th>
-                <th>Investido</th>
-                <th>Valor atual</th>
-                <th>ROI</th>
-              </tr>
-            </thead>
-            <tbody>
-              {MOCK_PORTFOLIO.map(c => {
-                const roi = Math.round(((c.current_value - c.invested) / c.invested) * 100)
-                return (
-                  <tr key={c.id}>
-                    <td className="text-hi font-medium">{c.name}</td>
-                    <td>{c.sector}</td>
-                    <td>{c.stage}</td>
-                    <td className="font-mono text-[13px]">{c.equity}%</td>
-                    <td className="font-mono text-[13px]">R${c.invested.toLocaleString('pt-BR')}</td>
-                    <td className="text-hi font-medium font-mono text-[13px]">R${c.current_value.toLocaleString('pt-BR')}</td>
-                    <td className="text-success font-semibold text-[13px]">+{roi}%</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Deal flow */}
-      <div className="card">
-        <div className="px-5 py-4 border-b border-line flex items-center justify-between">
-          <h2 className="text-hi text-[14px] font-semibold">Deal flow recente</h2>
-          <Link href="/hub/investor/deals" className="text-lo text-[12px] hover:text-mid transition-colors">
-            Ver tudo →
+        {/* Header */}
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <h1
+              className="text-[28px] font-semibold leading-tight"
+              style={{ color: 'var(--on-surface)' }}
+            >
+              Portfolio
+            </h1>
+            <p
+              className="text-[15px] mt-1"
+              style={{ color: 'var(--on-surface-var)' }}
+            >
+              Visao consolidada das suas participacoes e deal flow ativo
+            </p>
+          </div>
+          <Link href="/hub/investor/deals" className="btn-outlined text-[13px]">
+            Ver deal flow completo
           </Link>
         </div>
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Empresa</th>
-                <th>Setor</th>
-                <th>Stage</th>
-                <th>Valuation</th>
-                <th>Status</th>
-                <th>Enviado em</th>
-              </tr>
-            </thead>
-            <tbody>
-              {MOCK_DEALS.map(d => {
-                const meta = STATUS_META[d.status]
-                return (
-                  <tr key={d.id} className="cursor-pointer">
-                    <td className="text-hi font-medium">{d.company}</td>
-                    <td>{d.sector}</td>
-                    <td>{d.stage}</td>
-                    <td className="font-mono text-[13px]">{d.valuation}</td>
-                    <td>
-                      <span className={`badge text-[10px] ${meta.color}`}>{meta.label}</span>
-                    </td>
-                    <td className="font-mono text-[12px]">
-                      {new Date(d.submitted_at).toLocaleDateString('pt-BR')}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
 
+        {/* KPIs */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <KPICard label="Total investido"  value={`R$${totalInvested.toLocaleString('pt-BR')}`} sub="Capital alocado"          />
+          <KPICard label="Valor atual"       value={`R$${totalValue.toLocaleString('pt-BR')}`}    sub="Mark-to-market estimado"  />
+          <KPICard label="ROI consolidado"  value={`+${totalROI}%`}                              sub="Retorno sobre capital"    />
+          <KPICard label="Empresas"         value={`${MOCK_PORTFOLIO.length}`}                   sub="No portfolio ativo"       />
+        </div>
+
+        {/* Cap table */}
+        <div className="card overflow-hidden">
+          <div
+            className="px-6 py-4"
+            style={{ borderBottom: '1px solid var(--outline-var)' }}
+          >
+            <h2
+              className="text-[15px] font-semibold"
+              style={{ color: 'var(--on-surface)' }}
+            >
+              Cap table
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Empresa</th>
+                  <th>Setor</th>
+                  <th>Stage</th>
+                  <th>Equity</th>
+                  <th>Investido</th>
+                  <th>Valor atual</th>
+                  <th>ROI</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MOCK_PORTFOLIO.map(c => {
+                  const roi = Math.round(((c.current_value - c.invested) / c.invested) * 100)
+                  return (
+                    <tr key={c.id}>
+                      <td
+                        className="font-medium"
+                        style={{ color: 'var(--on-surface)' }}
+                      >
+                        {c.name}
+                      </td>
+                      <td style={{ color: 'var(--on-surface-var)' }}>{c.sector}</td>
+                      <td style={{ color: 'var(--on-surface-var)' }}>{c.stage}</td>
+                      <td className="font-mono text-[13px]" style={{ color: 'var(--on-surface)' }}>{c.equity}%</td>
+                      <td className="font-mono text-[13px]" style={{ color: 'var(--on-surface-var)' }}>
+                        R${c.invested.toLocaleString('pt-BR')}
+                      </td>
+                      <td className="font-mono text-[13px] font-medium" style={{ color: 'var(--on-surface)' }}>
+                        R${c.current_value.toLocaleString('pt-BR')}
+                      </td>
+                      <td className="font-semibold text-[13px]" style={{ color: 'var(--success)' }}>
+                        +{roi}%
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Deal flow */}
+        <div className="card overflow-hidden">
+          <div
+            className="px-6 py-4 flex items-center justify-between"
+            style={{ borderBottom: '1px solid var(--outline-var)' }}
+          >
+            <h2
+              className="text-[15px] font-semibold"
+              style={{ color: 'var(--on-surface)' }}
+            >
+              Deal flow recente
+            </h2>
+            <Link
+              href="/hub/investor/deals"
+              className="text-[13px] transition-colors"
+              style={{ color: 'var(--on-surface-var)' }}
+            >
+              Ver tudo
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Empresa</th>
+                  <th>Setor</th>
+                  <th>Stage</th>
+                  <th>Valuation</th>
+                  <th>Status</th>
+                  <th>Enviado em</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MOCK_DEALS.map(d => {
+                  const meta = STATUS_META[d.status]
+                  return (
+                    <tr key={d.id} className="cursor-pointer">
+                      <td className="font-medium" style={{ color: 'var(--on-surface)' }}>{d.company}</td>
+                      <td style={{ color: 'var(--on-surface-var)' }}>{d.sector}</td>
+                      <td style={{ color: 'var(--on-surface-var)' }}>{d.stage}</td>
+                      <td className="font-mono text-[13px]" style={{ color: 'var(--on-surface)' }}>{d.valuation}</td>
+                      <td>
+                        <span className="badge text-[11px]" style={meta.style}>{meta.label}</span>
+                      </td>
+                      <td className="font-mono text-[12px]" style={{ color: 'var(--on-surface-var)' }}>
+                        {new Date(d.submitted_at).toLocaleDateString('pt-BR')}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
     </div>
   )
 }

@@ -48,8 +48,8 @@ function initials(name: string) {
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime()
   const h = Math.floor(diff / 3600000)
-  if (h < 24) return `há ${h}h`
-  return `há ${Math.floor(h / 24)}d`
+  if (h < 24) return `ha ${h}h`
+  return `ha ${Math.floor(h / 24)}d`
 }
 
 export default function CommunityDashboard() {
@@ -82,138 +82,292 @@ export default function CommunityDashboard() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6 animate-fade-in">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div
+      className="min-h-screen p-8 animate-fade-in"
+      style={{ backgroundColor: 'var(--surface-dim)' }}
+    >
+      <div className="max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        {/* ── Feed ── */}
-        <div className="lg:col-span-2 space-y-4">
+          {/* Feed — 2/3 */}
+          <div className="lg:col-span-2 space-y-4">
 
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <h1 className="text-hi text-xl font-semibold">Feed</h1>
-            <Link href="/hub/community/forum" className="text-lo text-[12px] hover:text-mid transition-colors">
-              Fórum →
-            </Link>
-          </div>
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <h1
+                className="text-[28px] font-semibold leading-tight"
+                style={{ color: 'var(--on-surface)' }}
+              >
+                Feed
+              </h1>
+              <Link
+                href="/hub/community/forum"
+                className="text-[13px] transition-colors"
+                style={{ color: 'var(--on-surface-var)' }}
+              >
+                Forum
+              </Link>
+            </div>
 
-          {/* Compose */}
-          {profile && (
-            <form onSubmit={handlePost} className="card p-4">
-              <textarea
-                value={newPost}
-                onChange={e => setNewPost(e.target.value)}
-                rows={3}
-                placeholder="Compartilhe uma conquista, dúvida ou insight com o ecossistema…"
-                className="w-full bg-transparent text-hi placeholder-lo text-[13px] resize-none outline-none leading-relaxed"
-              />
-              <div className="flex items-center justify-end mt-3 pt-3 border-t border-line">
-                <button
-                  type="submit"
-                  disabled={posting || !newPost.trim()}
-                  className="btn-primary text-[12px] py-1.5 px-4"
+            {/* Compose */}
+            {profile && (
+              <form onSubmit={handlePost} className="card p-5">
+                <textarea
+                  value={newPost}
+                  onChange={e => setNewPost(e.target.value)}
+                  rows={3}
+                  placeholder="Compartilhe uma conquista, duvida ou insight com o ecossistema..."
+                  className="w-full bg-transparent text-[14px] resize-none outline-none leading-relaxed"
+                  style={{
+                    color: 'var(--on-surface)',
+                    caretColor: 'var(--primary)',
+                  }}
+                />
+                <div
+                  className="flex items-center justify-end mt-3 pt-3"
+                  style={{ borderTop: '1px solid var(--outline-var)' }}
                 >
-                  {posting ? 'Publicando…' : 'Publicar'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Posts */}
-          {posts.map(post => (
-            <div
-              key={post.id}
-              className={`card p-4 ${post.is_success_story ? 'border-warning/30' : ''}`}
-            >
-              {post.is_success_story && (
-                <div className="label text-warning mb-3">Caso de sucesso</div>
-              )}
-
-              {/* Author row */}
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className="w-8 h-8 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center text-[11px] font-bold text-accent flex-shrink-0">
-                  {initials(post.author?.full_name || '?')}
+                  <button
+                    type="submit"
+                    disabled={posting || !newPost.trim()}
+                    className="btn-filled text-[13px] px-5 py-2"
+                  >
+                    {posting ? 'Publicando...' : 'Publicar'}
+                  </button>
                 </div>
-                <div>
-                  <div className="text-hi text-[13px] font-medium">{post.author?.full_name || 'Anônimo'}</div>
-                  <div className="text-lo text-[11px]">{timeAgo(post.created_at)}</div>
-                </div>
-              </div>
+              </form>
+            )}
 
-              <p className="text-mid text-[13px] leading-relaxed">{post.content}</p>
-
-              {/* Footer */}
-              <div className="flex items-center gap-4 mt-3 pt-3 border-t border-line">
-                <button className="text-lo hover:text-mid text-[12px] transition-colors flex items-center gap-1.5">
-                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                    <path d="M6.5 1.5C4 1.5 2 3.5 2 6c0 1 .3 1.9.9 2.6L2 11.5l2.9-.9C5.5 11 6 11 6.5 11c2.5 0 4.5-2 4.5-4.5s-2-5-4.5-5z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
-                  </svg>
-                  {post.comments_count}
-                </button>
-                <button className="text-lo hover:text-success text-[12px] transition-colors flex items-center gap-1.5">
-                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                    <path d="M6.5 2v9M2.5 6l4-4 4 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                  {post.reactions.length}
-                </button>
-                <span className="ml-auto text-accent text-[11px] font-semibold">+{post.points_awarded} pts</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* ── Sidebar ── */}
-        <div className="space-y-4">
-
-          {/* User points */}
-          {profile && (
-            <div className="card p-5">
-              <div className="label mb-3">Seus pontos</div>
-              <div className="text-hi text-3xl font-semibold tracking-tight">{(profile.points || 0).toLocaleString('pt-BR')}</div>
-              <div className="text-lo text-[12px] mt-2">Ganhe pontos publicando e comentando</div>
-            </div>
-          )}
-
-          {/* Ranking */}
-          <div className="card">
-            <div className="px-4 py-3 border-b border-line flex items-center justify-between">
-              <span className="text-hi text-[13px] font-semibold">Ranking semanal</span>
-              <Link href="/hub/community/ranking" className="text-lo text-[11px] hover:text-mid transition-colors">Ver tudo →</Link>
-            </div>
-            <div className="p-3 space-y-1">
-              {LEADERBOARD.map(m => (
-                <div key={m.rank} className="flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-overlay transition-colors">
-                  <span className="text-lo text-[11px] font-mono w-4 text-center">{m.rank}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-hi text-[12px] font-medium truncate">{m.name}</div>
+            {/* Posts */}
+            {posts.map(post => (
+              <div
+                key={post.id}
+                className="card p-5"
+                style={post.is_success_story ? {
+                  borderLeft: '3px solid color-mix(in srgb, var(--warning) 60%, transparent)',
+                } : undefined}
+              >
+                {post.is_success_story && (
+                  <div
+                    className="label-sm mb-3"
+                    style={{ color: 'var(--warning)' }}
+                  >
+                    Caso de sucesso
                   </div>
-                  <span className="text-accent text-[12px] font-semibold">{m.points}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+                )}
 
-          {/* Events */}
-          <div className="card">
-            <div className="px-4 py-3 border-b border-line flex items-center justify-between">
-              <span className="text-hi text-[13px] font-semibold">Próximos eventos</span>
-              <Link href="/hub/community/events" className="text-lo text-[11px] hover:text-mid transition-colors">Ver tudo →</Link>
-            </div>
-            <div className="p-3 space-y-2">
-              {UPCOMING_EVENTS.map((ev, i) => (
-                <div key={i} className="flex items-start gap-3 px-1 py-1.5">
-                  <div className="w-10 bg-accent-dim border border-accent-border rounded-md py-1 text-center flex-shrink-0">
-                    <div className="text-accent text-[14px] font-semibold leading-none">{ev.day}</div>
-                    <div className="text-accent/60 text-[9px] font-semibold mt-0.5">{ev.month}</div>
+                {/* Author row */}
+                <div className="flex items-center gap-3 mb-3">
+                  <div
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-bold flex-shrink-0"
+                    style={{
+                      backgroundColor: 'var(--secondary-container)',
+                      color: 'var(--on-secondary-cont)',
+                    }}
+                  >
+                    {initials(post.author?.full_name || '?')}
                   </div>
                   <div>
-                    <div className="text-hi text-[12px] font-medium leading-snug">{ev.title}</div>
-                    <div className="text-lo text-[11px] mt-0.5">{ev.sub}</div>
+                    <div
+                      className="text-[14px] font-medium"
+                      style={{ color: 'var(--on-surface)' }}
+                    >
+                      {post.author?.full_name || 'Anonimo'}
+                    </div>
+                    <div
+                      className="text-[12px]"
+                      style={{ color: 'var(--on-surface-var)' }}
+                    >
+                      {timeAgo(post.created_at)}
+                    </div>
                   </div>
                 </div>
-              ))}
-            </div>
+
+                <p
+                  className="text-[14px] leading-relaxed"
+                  style={{ color: 'var(--on-surface-var)' }}
+                >
+                  {post.content}
+                </p>
+
+                {/* Footer */}
+                <div
+                  className="flex items-center gap-5 mt-4 pt-4"
+                  style={{ borderTop: '1px solid var(--outline-var)' }}
+                >
+                  <button
+                    className="text-[13px] flex items-center gap-1.5 transition-colors"
+                    style={{ color: 'var(--on-surface-var)' }}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                      <path d="M7 1.5C4.2 1.5 2 3.7 2 6.5c0 1.1.35 2.1 1 2.9L2 12.5l3.1-1C5.8 11.8 6.4 12 7 12c2.8 0 5-2.2 5-5s-2.2-5.5-5-5.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/>
+                    </svg>
+                    {post.comments_count}
+                  </button>
+                  <button
+                    className="text-[13px] flex items-center gap-1.5 transition-colors"
+                    style={{ color: 'var(--on-surface-var)' }}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                      <path d="M7 2v10M3 6l4-4 4 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    {post.reactions.length}
+                  </button>
+                  <span
+                    className="ml-auto text-[12px] font-semibold"
+                    style={{ color: 'var(--primary)' }}
+                  >
+                    +{post.points_awarded} pts
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
 
+          {/* Sidebar — 1/3 */}
+          <div className="space-y-4">
+
+            {/* User points */}
+            {profile && (
+              <div className="card p-6">
+                <div
+                  className="label-sm mb-3"
+                  style={{ color: 'var(--on-surface-var)' }}
+                >
+                  Seus pontos
+                </div>
+                <div
+                  className="text-[32px] font-semibold tracking-tight leading-none"
+                  style={{ color: 'var(--on-surface)' }}
+                >
+                  {(profile.points || 0).toLocaleString('pt-BR')}
+                </div>
+                <div
+                  className="text-[13px] mt-3"
+                  style={{ color: 'var(--on-surface-var)' }}
+                >
+                  Ganhe pontos publicando e comentando
+                </div>
+              </div>
+            )}
+
+            {/* Ranking */}
+            <div className="card overflow-hidden">
+              <div
+                className="px-5 py-4 flex items-center justify-between"
+                style={{ borderBottom: '1px solid var(--outline-var)' }}
+              >
+                <span
+                  className="text-[14px] font-semibold"
+                  style={{ color: 'var(--on-surface)' }}
+                >
+                  Ranking semanal
+                </span>
+                <Link
+                  href="/hub/community/ranking"
+                  className="text-[12px] transition-colors"
+                  style={{ color: 'var(--on-surface-var)' }}
+                >
+                  Ver tudo
+                </Link>
+              </div>
+              <div className="p-3 space-y-1">
+                {LEADERBOARD.map(m => (
+                  <div
+                    key={m.rank}
+                    className="flex items-center gap-3 px-2 py-2 rounded-xl transition-colors"
+                    style={{ cursor: 'default' }}
+                    onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--surface-high)')}
+                    onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
+                  >
+                    <span
+                      className="text-[12px] font-mono w-5 text-center tabular-nums"
+                      style={{ color: 'var(--on-surface-var)' }}
+                    >
+                      {m.rank}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div
+                        className="text-[13px] font-medium truncate"
+                        style={{ color: 'var(--on-surface)' }}
+                      >
+                        {m.name}
+                      </div>
+                    </div>
+                    <span
+                      className="text-[13px] font-semibold tabular-nums"
+                      style={{ color: 'var(--primary)' }}
+                    >
+                      {m.points}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Events */}
+            <div className="card overflow-hidden">
+              <div
+                className="px-5 py-4 flex items-center justify-between"
+                style={{ borderBottom: '1px solid var(--outline-var)' }}
+              >
+                <span
+                  className="text-[14px] font-semibold"
+                  style={{ color: 'var(--on-surface)' }}
+                >
+                  Proximos eventos
+                </span>
+                <Link
+                  href="/hub/community/events"
+                  className="text-[12px] transition-colors"
+                  style={{ color: 'var(--on-surface-var)' }}
+                >
+                  Ver tudo
+                </Link>
+              </div>
+              <div className="p-4 space-y-3">
+                {UPCOMING_EVENTS.map((ev, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div
+                      className="w-11 rounded-xl py-1.5 text-center flex-shrink-0"
+                      style={{
+                        backgroundColor: 'var(--primary-container)',
+                        border: '1px solid color-mix(in srgb, var(--primary) 25%, transparent)',
+                      }}
+                    >
+                      <div
+                        className="text-[15px] font-semibold leading-none"
+                        style={{ color: 'var(--on-primary-cont)' }}
+                      >
+                        {ev.day}
+                      </div>
+                      <div
+                        className="text-[9px] font-semibold mt-0.5 tracking-wide"
+                        style={{ color: 'color-mix(in srgb, var(--on-primary-cont) 60%, transparent)' }}
+                      >
+                        {ev.month}
+                      </div>
+                    </div>
+                    <div>
+                      <div
+                        className="text-[13px] font-medium leading-snug"
+                        style={{ color: 'var(--on-surface)' }}
+                      >
+                        {ev.title}
+                      </div>
+                      <div
+                        className="text-[12px] mt-0.5"
+                        style={{ color: 'var(--on-surface-var)' }}
+                      >
+                        {ev.sub}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
         </div>
       </div>
     </div>

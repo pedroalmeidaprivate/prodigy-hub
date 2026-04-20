@@ -45,8 +45,11 @@ export default function OnboardingPage() {
   }, [router])
 
   if (!ready) return (
-    <div className="min-h-screen bg-app flex items-center justify-center">
-      <div className="w-5 h-5 border border-lo border-t-accent rounded-full animate-spin" />
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface-dim)' }}>
+      <div
+        className="w-6 h-6 rounded-full border-2 animate-spin"
+        style={{ borderColor: 'var(--outline-var)', borderTopColor: 'var(--primary)' }}
+      />
     </div>
   )
 
@@ -54,50 +57,76 @@ export default function OnboardingPage() {
   const firstName = name.split(' ')[0] || 'seja bem-vindo'
 
   return (
-    <div className="min-h-screen bg-app flex items-center justify-center p-6">
-      <div className="w-full max-w-[420px] animate-fade-in">
+    <div
+      className="min-h-screen flex items-center justify-center p-6"
+      style={{ background: 'var(--surface-dim)' }}
+    >
+      <div className="w-full max-w-[440px] animate-fade-in">
 
-        {/* Logo */}
-        <div className="flex items-center gap-2 mb-12">
-          <div className="w-7 h-7 rounded bg-accent flex items-center justify-center flex-shrink-0">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M2.5 12V5.5L7 2.5L11.5 5.5V12H8.5V8H5.5V12H2.5Z" fill="white"/>
+        {/* Logo mark */}
+        <div className="flex items-center gap-3 mb-12">
+          <div
+            className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
+            style={{ background: 'var(--primary-container)' }}
+          >
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path d="M4 19V9L11 4L18 9V19H13.5V13H8.5V19H4Z" fill="var(--on-primary-cont)"/>
             </svg>
           </div>
-          <span className="text-hi font-semibold">Prodigy Hub</span>
+          <span className="text-[17px] font-semibold" style={{ color: 'var(--on-surface)' }}>Prodigy Hub</span>
         </div>
 
-        {/* Check icon */}
-        <div className="w-12 h-12 rounded-full bg-success/10 border border-success/30 flex items-center justify-center mb-6">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M3 10l5 5 9-9" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        {/* Success check circle */}
+        <div
+          className="w-16 h-16 rounded-full flex items-center justify-center mb-8"
+          style={{
+            background: 'color-mix(in srgb, var(--success) 12%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--success) 30%, transparent)',
+          }}
+        >
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M5 14l6.5 6.5 11.5-11.5" stroke="var(--success)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
 
-        <h1 className="text-hi text-[24px] font-semibold mb-1">
+        <h1
+          className="text-[28px] font-semibold mb-3"
+          style={{ color: 'var(--on-surface)' }}
+        >
           {config.title}, {firstName}.
         </h1>
-        <p className="text-mid text-[14px] leading-relaxed mb-8">
+        <p
+          className="text-[15px] leading-relaxed mb-8"
+          style={{ color: 'var(--on-surface-var)' }}
+        >
           {config.desc}
         </p>
 
         {role === 'investor' && (
-          <div className="card p-4 border-warning/25 bg-warning/5 mb-6">
-            <p className="text-mid text-[13px] leading-relaxed">
-              <span className="text-warning font-semibold">KYC obrigatório —</span> como investidor qualificado você precisará
-              completar a verificação de identidade antes de acessar o portfólio e deal flow.
+          <div
+            className="rounded-2xl p-5 mb-8"
+            style={{
+              background: 'color-mix(in srgb, var(--warning) 8%, var(--surface-cont))',
+              border: '1px solid color-mix(in srgb, var(--warning) 25%, transparent)',
+            }}
+          >
+            <p className="text-[14px] leading-relaxed" style={{ color: 'var(--on-surface-var)' }}>
+              <span className="font-semibold" style={{ color: 'var(--warning)' }}>KYC obrigatório — </span>
+              como investidor qualificado você precisará completar a verificação de identidade antes
+              de acessar o portfólio e deal flow.
             </p>
           </div>
         )}
 
         <button
           onClick={() => router.push(`/hub/${role}`)}
-          className="btn-primary w-full py-2.5"
+          className="btn-filled w-full"
+          style={{ paddingTop: '13px', paddingBottom: '13px' }}
         >
-          {config.cta} →
+          {config.cta}
         </button>
 
-        <p className="text-lo text-[12px] text-center mt-6">
+        <p className="text-[12px] text-center mt-6" style={{ color: 'var(--on-surface-var)' }}>
           Prodigy Hub · {new Date().getFullYear()} Grupo Prodigy Concept S/A
         </p>
       </div>
